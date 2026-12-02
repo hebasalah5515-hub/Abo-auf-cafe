@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABOU AOUF CAFE — Firebase Sync</title>
+<style>
+:root{--cream:#f4ead8;--paper:#fffaf1;--brown:#4a2d20;--mid:#8b5e3c;--tan:#d7b994;--line:#e7d7c2;--green:#55734d;--red:#a34d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--brown);font-family:Tahoma,Arial,sans-serif}header{background:var(--brown);color:#fff4e3;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:800;font-size:20px}.brand small{display:block;color:#d9bd9c;font-size:11px;font-weight:400;margin-top:4px}
+main{max-width:1120px;margin:20px auto;padding:0 14px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:15px;box-shadow:0 5px 18px #56361a0c}h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:14px 0 8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1;min-width:130px}label{display:block;font-size:13px;color:var(--mid);margin-bottom:5px}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--brown);font:inherit}button{border:0;border-radius:9px;padding:10px 13px;background:var(--brown);color:#fff4e3;font:inherit;font-weight:bold;cursor:pointer}button.alt{background:#ead9c2;color:var(--brown)}button.red{background:var(--red)}.notice{padding:11px 13px;background:#edf2e8;color:#385334;border-radius:11px;margin-bottom:13px;font-size:13px}.warning{background:#fff0dc;color:#79512c}.product{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}.photo{height:125px;background:#ead9c2;display:grid;place-items:center;font-size:48px;color:var(--mid);overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.info{padding:11px}.muted{font-size:12px;color:#927b65}.price{font-weight:bold;color:var(--mid);margin:8px 0}.stat{background:#f1e4d1;border-radius:12px;padding:13px}.stat b{display:block;font-size:20px;margin-top:5px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--mid)}.hidden{display:none!important}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions>*{flex:0 0 auto}.empty{color:#927b65;font-size:13px;padding:10px 0}.editbox{background:#f7efdf;border-radius:12px;padding:12px;margin-top:10px}.editbox input{margin-bottom:8px}.tiny{font-size:11px;color:#927b65}
+@media(max-width:600px){.brand{font-size:17px}main{margin:13px auto}.panel{padding:13px}table{font-size:11px}td,th{padding:6px}}
+</style></head>
+<body>
+<header>
+  <div class="brand">☕ ABOU AOUF CAFE<small id="syncStatus">جاري الاتصال بـ Firebase...</small></div>
+  <div class="row" style="max-width:410px;align-items:center">
+    <select id="role">
+      <option value="customer">واجهة العميل</option>
+      <option value="cashier">واجهة الكاشير</option>
+      <option value="admin">لوحة المدير</option>
+    </select>
+    <button class="alt" id="resetBtn">إعادة ضبط البيانات</button>
+  </div>
+</header>
+<main>
+<div class="notice">مزامنة مباشرة عبر Cloud Firestore: أي طلب أو سداد أو تعديل في المنيو يظهر على الأجهزة المتصلة.</div>
+<div class="notice warning">تنبيه: هذه النسخة مخصصة للتجربة؛ أضف Firebase Authentication وقواعد أمان صارمة قبل الاستخدام التجاري الفعلي، وتجنب رفع صور كبيرة جداً مباشرة داخل مستندات Firestore (حد المستند 1 ميجابايت).</div>
+<section id="customerView">
+  <div class="panel"><h2>أهلاً بيك في أبو عوف كافي</h2><div class="row"><div><label>اسم العميل</label><input id="custName" value="أحمد محمد"></div><div><label>رقم هاتف تجريبي</label><input id="custPhone" value="01000000001"></div></div></div>
+  <div class="panel"><h2>المنيو</h2><div id="menu" class="grid"></div></div>
+  <div class="panel"><h2>سلة الطلبات</h2><div id="cart"></div><div class="actions"><button id="placeOrderBtn">تأكيد الطلب</button></div></div>
+  <div class="panel"><h2>حسابي</h2><div id="myAccount"></div></div>
+</section>
+<section id="cashierView" class="hidden">
+  <div class="panel"><h2>شاشة الكاشير</h2><div class="grid" id="cashStats"></div></div>
+  <div class="panel"><h2>حسابات العملاء</h2><div id="customerAccounts"></div></div>
+  <div class="panel"><h2>تسجيل سداد</h2><div class="row"><div><label>العميل</label><select id="payCustomer"></select></div><div><label>المبلغ (ج.م)</label><input id="payAmount" type="number" min="1"></div><div><button id="recordPayBtn">تسجيل السداد</button></div></div><p id="paymentNotice" class="muted"></p></div>
+  <div class="panel"><h2>كل الطلبات</h2><div id="allOrders"></div></div>
+</section>
+<section id="adminView" class="hidden">
+  <div class="panel"><h2>لوحة المدير الرئيسي</h2><div id="adminStats" class="grid"></div></div>
+  <div class="panel"><h2>إضافة منتج للمنيو</h2><div class="grid"><div><label>اسم المنتج</label><input id="newName" placeholder="مثال: موكا"></div><div><label>السعر (ج.م)</label><input id="newPrice" type="number" min="1"></div><div><label>القسم</label><select id="newCat"><option>قهوة</option><option>مشروبات ساخنة</option><option>مشروبات باردة</option><option>حلويات</option></select></div><div><label>صورة المنتج</label><input id="newImage" type="file" accept="image/*"></div></div><div class="actions"><button id="addProductBtn">إضافة المنتج</button></div><p class="tiny">يفضل إبقاء حجم الصورة أقل من 500 كيلوبايت عند الحفظ المباشر في قاعدة البيانات.</p></div>
+  <div class="panel"><h2>تعديل المنتجات</h2><div id="adminMenu"></div></div>
+  <div class="panel"><h2>سجل العمليات</h2><div id="audit"></div></div>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCW959FsywNqRGgkH8kKFR8v_kKLp_BXnA",
+  authDomain: "abo-auf-cafe-9862a.firebaseapp.com",
+  projectId: "abo-auf-cafe-9862a",
+  storageBucket: "abo-auf-cafe-9862a.firebasestorage.app",
+  messagingSenderId: "578700658377",
+  appId: "1:578700658377:web:faa2329ee00bff88b8ef18",
+  measurementId: "G-B6E5BJZREW"
+};
+
+const app = initializeApp(firebaseConfig);
+try { getAnalytics(app); } catch (e) {}
+const firestore = getFirestore(app);
+const cafeDocRef = doc(firestore, "cafes", "abou_aouf_cafe");
+
+const initial = {
+  products: [
+    { id: 1, name: "إسبريسو", price: 35, cat: "قهوة", emoji: "☕", image: "", active: true },
+    { id: 2, name: "كابتشينو", price: 50, cat: "قهوة", emoji: "☕", image: "", active: true },
+    { id: 3, name: "آيس لاتيه", price: 60, cat: "مشروبات باردة", emoji: "🧋", image: "", active: true },
+    { id: 4, name: "هوت شوكليت", price: 55, cat: "مشروبات ساخنة", emoji: "🍫", image: "", active: true },
+    { id: 5, name: "تشيز كيك", price: 70, cat: "حلويات", emoji: "🍰", image: "", active: true }
+  ],
+  customers: [
+    { id: 1, name: "أحمد محمد", phone: "01000000001" },
+    { id: 2, name: "منى علي", phone: "01000000002" }
+  ],
+  orders: [
+    { id: 1001, customerId: 1, items: [{ name: "كابتشينو", qty: 1, price: 50 }, { name: "تشيز كيك", qty: 1, price: 70 }], total: 120, date: new Date(Date.now() - 86400000).toISOString() },
+    { id: 1002, customerId: 2, items: [{ name: "آيس لاتيه", qty: 2, price: 60 }], total: 120, date: new Date().toISOString() }
+  ],
+  payments: [
+    { id: 1, customerId: 1, amount: 50, date: new Date().toISOString() }
+  ],
+  audit: ["تم إنشاء بيانات تجريبية"]
+};
+
+let db = structuredClone(initial);
+let cart = [];
+
+const $ = id => document.getElementById(id);
+const money = n => Number(n).toLocaleString("ar-EG") + " ج.م";
+const dt = s => new Date(s).toLocaleString("ar-EG");
+
+async function save() {
+  try {
+    await setDoc(cafeDocRef, db);
+    $("syncStatus").textContent = "متصل بـ Firebase — تمت المزامنة";
+  } catch (e) {
+    console.error(e);
+    $("syncStatus").textContent = "تعذر الحفظ في Firebase (تحقق من Firestore أو قواعد الأمان)";
+    alert("تعذر حفظ التغيير في Firebase. تأكد من إنشاء Firestore Database في المشروع.");
+  }
+}
+
+onSnapshot(cafeDocRef, async (snap) => {
+  if (snap.exists()) {
+    const data = snap.data();
+    db = {
+      products: Array.isArray(data.products) ? data.products : [],
+      customers: Array.isArray(data.customers) ? data.customers : [],
+      orders: Array.isArray(data.orders) ? data.orders : [],
+      payments: Array.isArray(data.payments) ? data.payments : [],
+      audit: Array.isArray(data.audit) ? data.audit : []
+    };
+    $("syncStatus").textContent = "متصل بـ Firebase — مزامنة لحظية نشطة";
+    render();
+  } else {
+    await setDoc(cafeDocRef, initial);
+  }
+}, (err) => {
+  console.error(err);
+  $("syncStatus").textContent = "خطأ في الاتصال بـ Firebase — فعّل Firestore Database";
+  render();
+});
+
+function balance(id) {
+  return db.orders.filter(o => o.customerId === id).reduce((a, o) => a + o.total, 0)
+    - db.payments.filter(p => p.customerId === id).reduce((a, p) => a + p.amount, 0);
+}
+function person(id) {
+  return db.customers.find(c => c.id === id) || { name: "غير معروف", phone: "—" };
+}
+function img(p) {
+  return p.image ? `<img src="${p.image}" alt="${p.name}">` : (p.emoji || "☕");
+}
+
+function render() {
+  const r = $("role").value;
+  ["customer", "cashier", "admin"].forEach(x => $(x + "View").classList.toggle("hidden", x !== r));
+  renderCustomer();
+  renderCashier();
+  renderAdmin();
+}
+
+function renderCustomer() {
+  $("menu").innerHTML = db.products.filter(p => p.active).map(p => `
+    <article class="product">
+      <div class="photo">${img(p)}</div>
+      <div class="info">
+        <b>${p.name}</b>
+        <div class="muted">${p.cat}</div>
+        <div class="price">${money(p.price)}</div>
+        <button data-add="${p.id}">أضف للسلة</button>
+      </div>
+    </article>
+  `).join("") || '<p class="empty">المنيو غير متاح حالياً.</p>';
+
+  $("cart").innerHTML = cart.length
+    ? cart.map((x, i) => `<div class="row"><span>${x.name} × ${x.qty}</span><b>${money(x.price * x.qty)}</b><button class="alt" data-del="${i}">حذف</button></div>`).join("")
+      + `<p><b>الإجمالي: ${money(cart.reduce((a, x) => a + x.price * x.qty, 0))}</b></p>`
+    : "السلة فارغة.";
+
+  const c = db.customers.find(x => x.phone === $("custPhone").value.trim());
+  $("myAccount").innerHTML = c ? account(c.id) : "عند أول طلب سيتم إنشاء حساب تلقائياً.";
+}
+
+window.addCart = id => {
+  const p = db.products.find(x => x.id === id);
+  if (!p) return;
+  const x = cart.find(item => item.id === id);
+  if (x) x.qty++; else cart.push({ ...p, qty: 1 });
+  renderCustomer();
+};
+window.removeCart = i => {
+  cart.splice(i, 1);
+  renderCustomer();
+};
+
+async function placeOrder() {
+  const name = $("custName").value.trim(), phone = $("custPhone").value.trim();
+  if (!name || phone.length < 8 || !cart.length) return alert("اكتب الاسم ورقم هاتف وأضف منتجاً.");
+  let c = db.customers.find(x => x.phone === phone);
+  if (!c) {
+    c = { id: Math.max(0, ...db.customers.map(x => x.id)) + 1, name, phone };
+    db.customers.push(c);
+  } else {
+    c.name = name;
+  }
+  const items = cart.map(x => ({ name: x.name, qty: x.qty, price: x.price }));
+  const total = items.reduce((a, x) => a + x.qty * x.price, 0);
+  db.orders.push({ id: Date.now(), customerId: c.id, items, total, date: new Date().toISOString() });
+  db.audit.unshift(`طلب جديد من ${name} بإجمالي ${money(total)}`);
+  cart = [];
+  await save();
+  alert("تم إرسال الطلب وتحديث البيانات.");
+}
+
+function account(id) {
+  const os = db.orders.filter(o => o.customerId === id);
+  const ps = db.payments.filter(p => p.customerId === id);
+  return `
+    <div class="grid">
+      <div class="stat">إجمالي الطلبات<b>${money(os.reduce((a, o) => a + o.total, 0))}</b></div>
+      <div class="stat">المدفوع<b>${money(ps.reduce((a, p) => a + p.amount, 0))}</b></div>
+      <div class="stat">المتبقي<b>${money(balance(id))}</b></div>
+    </div>
+    <h3>الطلبات</h3>
+    ${os.length ? `<table><tr><th>التاريخ</th><th>الطلب</th><th>الإجمالي</th></tr>${os.map(o => `<tr><td>${dt(o.date)}</td><td>${o.items.map(i => i.name + " × " + i.qty).join("، ")}</td><td>${money(o.total)}</td></tr>`).join("")}</table>` : "لا توجد طلبات"}
+    <h3>المدفوعات</h3>
+    ${ps.map(p => `<p>${money(p.amount)} — ${dt(p.date)}</p>`).join("") || "لا توجد مدفوعات."}
+  `;
+}
+
+function renderCashier() {
+  $("cashStats").innerHTML = `
+    <div class="stat">العملاء<b>${db.customers.length}</b></div>
+    <div class="stat">الطلبات<b>${db.orders.length}</b></div>
+    <div class="stat">المديونيات<b>${money(db.customers.reduce((a, c) => a + Math.max(0, balance(c.id)), 0))}</b></div>
+  `;
+  $("customerAccounts").innerHTML = `
+    <table><tr><th>العميل</th><th>الهاتف</th><th>الرصيد</th><th>الحساب</th></tr>
+    ${db.customers.map(c => `<tr><td>${c.name}</td><td>${c.phone}</td><td>${money(balance(c.id))}</td><td><button class="alt" data-acc="${c.id}">عرض</button></td></tr>`).join("")}
+    </table>
+  `;
+  $("payCustomer").innerHTML = db.customers.map(c => `<option value="${c.id}">${c.name} — ${c.phone}</option>`).join("");
+  $("allOrders").innerHTML = `
+    <table><tr><th>رقم</th><th>العميل</th><th>التاريخ</th><th>الطلب</th><th>الإجمالي</th></tr>
+    ${db.orders.slice().reverse().map(o => `<tr><td>${o.id}</td><td>${person(o.customerId).name}</td><td>${dt(o.date)}</td><td>${o.items.map(i => i.name + " × " + i.qty).join("، ")}</td><td>${money(o.total)}</td></tr>`).join("")}
+    </table>
+  `;
+}
+
+window.alertAccount = id => alert(person(id).name + "\n" + person(id).phone + "\nالمتبقي: " + money(balance(id)));
+
+async function recordPayment() {
+  const id = Number($("payCustomer").value), amount = Number($("payAmount").value);
+  if (!id || amount <= 0 || amount > balance(id)) return alert("أدخل مبلغاً صحيحاً لا يتجاوز المديونية.");
+  db.payments.push({ id: Date.now(), customerId: id, amount, date: new Date().toISOString() });
+  db.audit.unshift(`سداد ${money(amount)} من ${person(id).name}`);
+  $("payAmount").value = "";
+  $("paymentNotice").textContent = `تم تسجيل السداد. المتبقي على العميل: ${money(balance(id))}.`;
+  await save();
+}
+
+function readImage(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve("");
+    if (file.size > 600000) return reject(Error("حجم الصورة أكبر من 600 كيلوبايت؛ اختر صورة أصغر لتوافق حد مستند Firestore."));
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+async function addProduct() {
+  const name = $("newName").value.trim(), price = Number($("newPrice").value);
+  if (!name || price <= 0) return alert("اكتب اسم المنتج وسعراً صحيحاً.");
+  try {
+    const image = await readImage($("newImage").files[0]);
+    db.products.push({ id: Date.now(), name, price, cat: $("newCat").value, emoji: "☕", image, active: true });
+    db.audit.unshift(`إضافة منتج: ${name}`);
+    $("newName").value = "";
+    $("newPrice").value = "";
+    $("newImage").value = "";
+    await save();
+    alert("تمت إضافة المنتج.");
+  } catch (e) {
+    alert(e.message || "تعذر قراءة الصورة.");
+  }
+}
+
+function renderAdmin() {
+  $("adminStats").innerHTML = `
+    <div class="stat">العملاء<b>${db.customers.length}</b></div>
+    <div class="stat">المنتجات<b>${db.products.length}</b></div>
+    <div class="stat">الطلبات<b>${db.orders.length}</b></div>
+    <div class="stat">المديونيات<b>${money(db.customers.reduce((a, c) => a + Math.max(0, balance(c.id)), 0))}</b></div>
+  `;
+  $("adminMenu").innerHTML = db.products.map(p => `
+    <div class="editbox">
+      <div class="row">
+        <div style="max-width:100px"><div class="photo" style="height:75px">${img(p)}</div></div>
+        <div><b>${p.name}</b><div class="muted">${p.cat} • ${money(p.price)} • ${p.active ? "ظاهر" : "مخفي"}</div></div>
+        <div>
+          <button class="alt" data-edit="${p.id}">تعديل الاسم والسعر</button>
+          <button class="alt" data-photo="${p.id}">تغيير الصورة</button>
+          <button class="alt" data-toggle="${p.id}">${p.active ? "إخفاء" : "إظهار"}</button>
+        </div>
+      </div>
+      <div id="editor${p.id}" class="hidden"></div>
+    </div>
+  `).join("");
+  $("audit").innerHTML = db.audit.map(x => `<p>• ${x}</p>`).join("") || "لا توجد عمليات.";
+}
+
+window.editProduct = id => {
+  const p = db.products.find(x => x.id === id), el = $("editor" + id);
+  el.classList.remove("hidden");
+  el.innerHTML = `
+    <div class="grid">
+      <div><label>الاسم</label><input id="name${id}" value="${p.name.replace(/"/g, "&quot;")}"></div>
+      <div><label>السعر</label><input id="price${id}" type="number" min="1" value="${p.price}"></div>
+      <div><label>القسم</label><select id="cat${id}">${["قهوة", "مشروبات ساخنة", "مشروبات باردة", "حلويات"].map(c => `<option ${p.cat === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+    </div>
+    <div class="actions">
+      <button data-save-prod="${id}">حفظ التعديل</button>
+      <button class="alt" data-cancel-prod="${id}">إلغاء</button>
+    </div>
+  `;
+};
+
+window.saveProduct = async id => {
+  const p = db.products.find(x => x.id === id);
+  const name = $("name" + id).value.trim(), price = Number($("price" + id).value);
+  if (!name || price <= 0) return alert("راجع الاسم والسعر.");
+  p.name = name;
+  p.price = price;
+  p.cat = $("cat" + id).value;
+  db.audit.unshift(`تعديل المنتج: ${name}`);
+  await save();
+};
+
+window.changePhoto = id => {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.onchange = async () => {
+    try {
+      const image = await readImage(input.files[0]);
+      if (image) {
+        db.products.find(p => p.id === id).image = image;
+        db.audit.unshift("تغيير صورة منتج");
+        await save();
+      }
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+  input.click();
+};
+
+window.toggleProduct = async id => {
+  const p = db.products.find(x => x.id === id);
+  p.active = !p.active;
+  db.audit.unshift(`${p.active ? "إظهار" : "إخفاء"} المنتج: ${p.name}`);
+  await save();
+};
+
+async function resetDemo() {
+  if (confirm("إعادة كل البيانات في Firebase للوضع الافتراضي؟")) {
+    db = structuredClone(initial);
+    cart = [];
+    await save();
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  if (t.dataset.add) addCart(Number(t.dataset.add));
+  else if (t.dataset.del) removeCart(Number(t.dataset.del));
+  else if (t.dataset.acc) alertAccount(Number(t.dataset.acc));
+  else if (t.dataset.edit) editProduct(Number(t.dataset.edit));
+  else if (t.dataset.photo) changePhoto(Number(t.dataset.photo));
+  else if (t.dataset.toggle) toggleProduct(Number(t.dataset.toggle));
+  else if (t.dataset.saveProd) saveProduct(Number(t.dataset.saveProd));
+  else if (t.dataset.cancelProd) $("editor" + t.dataset.cancelProd).classList.add("hidden");
+});
+
+$("placeOrderBtn").addEventListener("click", placeOrder);
+$("recordPayBtn").addEventListener("click", recordPayment);
+$("addProductBtn").addEventListener("click", addProduct);
+$("resetBtn").addEventListener("click", resetDemo);
+$("role").addEventListener("change", render);
+$("custName").addEventListener("input", renderCustomer);
+$("custPhone").addEventListener("input", renderCustomer);
+render();
+</script>
+</body>
+</html>
