@@ -422,6 +422,7 @@ let cartModalOpen = false;
 let inspectedCustomerId = null;
 let knownPendingIds = null;
 let hasNewPendingNotification = false;
+let isSaving = false;
 
 function setSyncMessage(msg) {
   $("syncStatus").textContent = msg;
@@ -488,6 +489,7 @@ function applyRemoteData(data) {
 }
 
 async function fetchLatestNow() {
+  if (isSaving) return;
   try {
     setSyncMessage("جاري تحديث البيانات من Firebase...");
     const snap = await getDoc(cafeDocRef);
@@ -500,9 +502,30 @@ async function fetchLatestNow() {
   }
 }
 
-async function save() {
+async function save(fieldsToUpdate = null) {
+  isSaving = true;
   try {
-    await setDoc(cafeDocRef, db);
+    const payload = fieldsToUpdate || {
+      pins: db.pins,
+      products: db.products,
+      customers: db.customers,
+      orders: db.orders,
+      payments: db.payments,
+      audit: db.audit
+    };
+    try {
+      await updateDoc(cafeDocRef, payload);
+    } catch (err) {
+      if (err && (err.code === "not-found" || String(err.message || "").includes("No document to update"))) {
+        await setDoc(cafeDocRef, { ...db, ...payload });
+      } else {
+        throw err;
+      }
+    }
+    const verifySnap = await getDoc(cafeDocRef);
+    if (verifySnap.exists()) {
+      applyRemoteData(verifySnap.data());
+    }
     setSyncMessage("متصل بـ Firebase — تمت المزامنة");
     return true;
   } catch (e) {
@@ -510,10 +533,13 @@ async function save() {
     setSyncMessage(`تعذر الحفظ (${e.code || e.message || "خطأ"})`);
     alert("تعذر حفظ التغيير في Firebase: " + (e.message || e.code || ""));
     return false;
+  } finally {
+    isSaving = false;
   }
 }
 
 onSnapshot(cafeDocRef, async (snap) => {
+  if (isSaving) return;
   if (snap.exists()) {
     applyRemoteData(snap.data());
   } else {
@@ -567,10 +593,10 @@ async function handleLogin() {
       existing = { id: Math.max(0, ...db.customers.map(x => x.id)) + 1, name, phone };
       db.customers.push(existing);
       db.audit.unshift(`تسجيل دخول عميل جديد: ${name} (${phone})`);
-      await save();
+      await save({ customers: db.customers, audit: db.audit });
     } else if (existing.name !== name) {
       existing.name = name;
-      await save();
+      await save({ customers: db.customers });
     }
 
     session = { loggedIn: true, role: "customer", label: `العميل: ${name}` };
@@ -770,7 +796,6 @@ async function placeOrder() {
   } catch (e) {
     const ok = await save();
     if (ok) {
-      await fetchLatestNow();
       alert("تم إرسال الطلب إلى الكاشير وهو الآن في صفحة الانتظار لحين تجهيزه وتأكيده.");
     }
   }
@@ -870,16 +895,34 @@ function renderAccountModal(isCashierView) {
 }
 
 async function confirmOrder(orderId) {
-  await fetchLatestNow();
-  const order = db.orders.find(o => o.id === orderId);
-  if (!order) return;
-  order.status = "confirmed";
-  const remainingPending = db.orders.filter(o => o.status === "pending");
-  if (remainingPending.length === 0) hasNewPendingNotification = false;
-  db.audit.unshift(`تأكيد تجهيز الأوردر #${order.id} للعميل ${person(order.customerId).name}`);
-  const ok = await save();
-  if (ok) {
-    await fetchLatestNow();
+  try {
+    setSyncMessage("جاري تثبيت تأكيد الأوردر في Firebase...");
+    const snap = await getDoc(cafeDocRef);
+    const currentOrders = snap.exists() ? normalizeOrders(snap.data().orders) : normalizeOrders(db.orders);
+    const currentAudit = snap.exists() && Array.isArray(snap.data().audit) ? snap.data().audit : [...db.audit];
+
+    const target = currentOrders.find(o => Number(o.id) === Number(orderId));
+    if (!target) {
+      await fetchLatestNow();
+      return;
+    }
+
+    target.status = "confirmed";
+    const updatedAudit = [`تأكيد تجهيز الأوردر #${target.id} للعميل ${person(target.customerId).name}`, ...currentAudit];
+
+    db.orders = currentOrders;
+    db.audit = updatedAudit;
+
+    const ok = await save({ orders: currentOrders, audit: updatedAudit });
+    if (ok) {
+      knownPendingIds = currentOrders.filter(o => o.status === "pending").map(o => o.id);
+      if (knownPendingIds.length === 0) hasNewPendingNotification = false;
+      render();
+    }
+  } catch (e) {
+    console.error(e);
+    setSyncMessage(`تعذر تأكيد الأوردر (${e.code || e.message || "خطأ"})`);
+    alert("تعذر تأكيد الأوردر في Firebase: " + (e.message || e.code || ""));
   }
 }
 
@@ -890,7 +933,7 @@ async function recordPayment() {
   db.audit.unshift(`سداد ${money(amount)} من ${person(id).name}`);
   $("payAmount").value = "";
   $("paymentNotice").textContent = `تم تسجيل السداد. المتبقي على العميل: ${money(balance(id))}.`;
-  await save();
+  await save({ payments: db.payments, audit: db.audit });
 }
 
 async function savePins() {
@@ -909,7 +952,7 @@ async function savePins() {
   $("newCashierPin").value = "";
   $("newAdminPin").value = "";
   $("pinNotice").textContent = "تم حفظ الأرقام السرية الجديدة بنجاح في قاعدة البيانات.";
-  await save();
+  await save({ pins: db.pins, audit: db.audit });
   alert("تم تحديث الأرقام السرية بنجاح.");
 }
 
@@ -934,7 +977,7 @@ async function addProduct() {
     $("newName").value = "";
     $("newPrice").value = "";
     $("newImage").value = "";
-    await save();
+    await save({ products: db.products, audit: db.audit });
     alert("تمت إضافة المنتج.");
   } catch (e) {
     alert(e.message || "تعذر قراءة الصورة.");
@@ -989,7 +1032,7 @@ async function saveProduct(id) {
   p.price = price;
   p.cat = $("cat" + id).value;
   db.audit.unshift(`تعديل المنتج: ${name}`);
-  await save();
+  await save({ products: db.products, audit: db.audit });
 }
 
 function changePhoto(id) {
@@ -1002,7 +1045,7 @@ function changePhoto(id) {
       if (image) {
         db.products.find(p => p.id === id).image = image;
         db.audit.unshift("تغيير صورة منتج");
-        await save();
+        await save({ products: db.products, audit: db.audit });
       }
     } catch (e) {
       alert(e.message);
@@ -1015,7 +1058,7 @@ async function toggleProduct(id) {
   const p = db.products.find(x => x.id === id);
   p.active = !p.active;
   db.audit.unshift(`${p.active ? "إظهار" : "إخفاء"} المنتج: ${p.name}`);
-  await save();
+  await save({ products: db.products, audit: db.audit });
 }
 
 async function resetDemo() {
@@ -1029,7 +1072,19 @@ async function resetDemo() {
     inspectedCustomerId = null;
     knownPendingIds = null;
     hasNewPendingNotification = false;
-    await save();
+    isSaving = true;
+    try {
+      await setDoc(cafeDocRef, db);
+      const snap = await getDoc(cafeDocRef);
+      if (snap.exists()) applyRemoteData(snap.data());
+      setSyncMessage("متصل بـ Firebase — تمت المزامنة");
+    } catch (e) {
+      console.error(e);
+      setSyncMessage(`تعذر الحفظ (${e.code || e.message || "خطأ"})`);
+      alert("تعذر إعادة الضبط في Firebase: " + (e.message || e.code || ""));
+    } finally {
+      isSaving = false;
+    }
   }
 }
 
