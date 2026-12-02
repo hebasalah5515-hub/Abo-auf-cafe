@@ -22,7 +22,6 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg-grad);color:var(--espresso);font-family:Tahoma,Arial,sans-serif;padding-bottom:92px}
 
-/* شاشة تسجيل الدخول بنمط فيسبوك */
 .auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px 14px}
 .auth-wrap{width:100%;max-width:960px;display:grid;grid-template-columns:1.05fr 0.95fr;gap:26px;align-items:center}
 .auth-hero{padding:10px 8px}
@@ -41,7 +40,6 @@ body{margin:0;min-height:100vh;background:var(--bg-grad);color:var(--espresso);f
 .auth-submit{width:100%;padding:12px 14px;border-radius:12px;font-size:14.5px;background:linear-gradient(135deg,var(--roast),var(--caramel));color:#fff7eb;box-shadow:0 8px 18px rgba(75,43,29,0.22)}
 .auth-hint{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fbf3e6;border:1px dashed var(--tan);font-size:12px;color:#6e4f38;line-height:1.6}
 
-/* الهيدر والواجهات الداخلية */
 header{background:linear-gradient(135deg,var(--espresso),var(--roast));color:#fff5e6;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 8px 24px rgba(47,26,17,0.18);border-bottom:1px solid rgba(200,150,90,0.28)}
 .brand{font-weight:800;font-size:20px;display:flex;flex-direction:column}
 .brand-top{display:flex;align-items:center;gap:8px}
@@ -72,14 +70,12 @@ button.ok{background:linear-gradient(135deg,var(--green),#2f5335);color:#fff}
 .notice{padding:11px 14px;background:#ebf3ea;border:1px solid #c7dec3;color:#2f4e2b;border-radius:13px;margin-bottom:13px;font-size:12.5px}
 .warning{background:#fdf1df;border:1px solid #ebd0a5;color:#744b24}
 
-/* إشعار الطلب الجديد عند الكاشير */
 .order-alert{background:linear-gradient(135deg,#fff5dc,#faebd0);border:1px solid #e0b463;color:#573412;padding:13px 15px;border-radius:15px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 6px 16px rgba(122,78,22,0.12)}
 .badge-pending{display:inline-block;background:#fff0d4;color:#8a5216;border:1px solid #e6c28a;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:bold}
 .badge-done{display:inline-block;background:#e4f2e1;color:#2c5726;border:1px solid #b2d3ad;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:bold}
 .pending-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:10px;box-shadow:0 3px 10px rgba(47,26,17,0.04)}
 .pending-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 
-/* شبكة المنيو المدمجة شبيهة بدرج التطبيقات */
 #menu.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
 #menu.menu-grid .product{background:#fff;border:1px solid var(--line);border-radius:15px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;text-align:center;box-shadow:0 4px 12px rgba(47,26,17,0.06);transition:0.16s}
 #menu.menu-grid .product:hover{transform:translateY(-2px);border-color:var(--gold)}
@@ -91,7 +87,6 @@ button.ok{background:linear-gradient(135deg,var(--green),#2f5335);color:#fff}
 #menu.menu-grid .price{font-weight:bold;color:var(--caramel);font-size:11.5px;margin:1px 0 3px}
 #menu.menu-grid .info button{width:100%;padding:5px 4px;font-size:10.5px;border-radius:8px}
 
-/* شريط السلة السفلي الثابت والنوافذ المنبثقة */
 .floating-cart-bar{position:fixed;bottom:14px;left:14px;right:14px;max-width:680px;margin:0 auto;background:linear-gradient(135deg,var(--espresso),var(--roast));color:#fff5e6;border:1px solid rgba(200,150,90,0.45);border-radius:18px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 12px 28px rgba(31,17,10,0.34);z-index:90}
 .floating-cart-meta{display:flex;flex-direction:column;gap:2px}
 .floating-cart-meta b{font-size:14px}
@@ -147,7 +142,6 @@ th{color:var(--roast)}
 </head>
 <body>
 
-<!-- شاشة تسجيل الدخول الأولية بنمط فيسبوك -->
 <section id="loginScreen" class="auth-screen">
   <div class="auth-wrap">
     <div class="auth-hero">
@@ -168,7 +162,6 @@ th{color:var(--roast)}
         <button type="button" class="role-tab" data-login-role="admin">مدير</button>
       </div>
 
-      <!-- نموذج دخول العميل -->
       <div id="loginCustomerFields">
         <div style="margin-bottom:11px">
           <label>اسم العميل</label>
@@ -180,7 +173,6 @@ th{color:var(--roast)}
         </div>
       </div>
 
-      <!-- نموذج دخول الكاشير أو المدير -->
       <div id="loginStaffFields" class="hidden">
         <div style="margin-bottom:14px">
           <label id="staffPinLabel">الرقم السري للكاشير</label>
@@ -197,7 +189,6 @@ th{color:var(--roast)}
   </div>
 </section>
 
-<!-- التطبيق الرئيسي بعد تسجيل الدخول -->
 <div id="appShell" class="hidden">
   <header>
     <div class="brand">
@@ -219,7 +210,6 @@ th{color:var(--roast)}
     <div class="notice">مزامنة مباشرة عبر Cloud Firestore: أي طلب أو سداد أو تعديل في المنيو يظهر على الأجهزة المتصلة.</div>
     <div class="notice warning">تنبيه: هذه النسخة مخصصة للتجربة؛ أضف Firebase Authentication وقواعد أمان صارمة قبل الاستخدام التجاري الفعلي، وتجنب رفع صور كبيرة جداً مباشرة داخل مستندات Firestore (حد المستند 1 ميجابايت).</div>
 
-    <!-- واجهة العميل -->
     <section id="customerView">
       <div class="panel">
         <h2>أهلاً بيك في أبو عوف كافي</h2>
@@ -232,7 +222,6 @@ th{color:var(--roast)}
       <div class="panel"><h2>حسابي</h2><div id="myAccount"></div></div>
     </section>
 
-    <!-- واجهة الكاشير -->
     <section id="cashierView" class="hidden">
       <div id="cashierAlertBox" class="hidden"></div>
       <div class="panel">
@@ -256,7 +245,6 @@ th{color:var(--roast)}
       <div class="panel"><h2>الطلبات المؤكدة / المكتملة</h2><div id="allOrders"></div></div>
     </section>
 
-    <!-- لوحة المدير -->
     <section id="adminView" class="hidden">
       <div class="panel"><h2>لوحة المدير الرئيسي</h2><div id="adminStats" class="grid"></div></div>
 
@@ -295,7 +283,6 @@ th{color:var(--roast)}
     </section>
   </main>
 
-  <!-- شريط السلة السفلي الثابت -->
   <div id="floatingCartBar" class="floating-cart-bar hidden">
     <div class="floating-cart-meta">
       <b id="floatingCartSummary">السلة: 0 منتج</b>
@@ -304,7 +291,6 @@ th{color:var(--roast)}
     <button class="floating-cart-btn" id="openCartBtn">فتح السلة وتأكيد الطلب</button>
   </div>
 
-  <!-- نافذة السلة المنبثقة -->
   <div id="cartModalBackdrop" class="modal-backdrop hidden">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
       <div class="modal-head">
@@ -319,7 +305,6 @@ th{color:var(--roast)}
     </div>
   </div>
 
-  <!-- نافذة سجل حساب العميل الكامل للكاشير -->
   <div id="accountModalBackdrop" class="modal-backdrop hidden">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
       <div class="modal-head">
@@ -357,6 +342,7 @@ try { getAnalytics(app); } catch (e) {}
 const firestore = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 const cafeDocRef = doc(firestore, "cafes", "abou_aouf_cafe");
 
+const SESSION_KEY = "abou_aouf_session_v1";
 const defaultPins = { cashier: "1234", admin: "0000" };
 
 const initial = {
@@ -382,18 +368,60 @@ const initial = {
   audit: ["تم إنشاء بيانات تجريبية"]
 };
 
+const $ = id => document.getElementById(id);
+const money = n => Number(n).toLocaleString("ar-EG") + " ج.م";
+const dt = s => new Date(s).toLocaleString("ar-EG");
+
+function loadSavedSession() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return { loggedIn: false, role: "customer", label: "", custName: "", custPhone: "" };
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.loggedIn && ["customer", "cashier", "admin"].includes(parsed.role)) {
+      if (parsed.custName) {
+        $("custName").value = parsed.custName;
+        $("loginCustName").value = parsed.custName;
+      }
+      if (parsed.custPhone) {
+        $("custPhone").value = parsed.custPhone;
+        $("loginCustPhone").value = parsed.custPhone;
+      }
+      return {
+        loggedIn: true,
+        role: parsed.role,
+        label: parsed.label || "",
+        custName: parsed.custName || "",
+        custPhone: parsed.custPhone || ""
+      };
+    }
+  } catch (e) {}
+  return { loggedIn: false, role: "customer", label: "", custName: "", custPhone: "" };
+}
+
+function persistSession() {
+  try {
+    if (!session.loggedIn) {
+      sessionStorage.removeItem(SESSION_KEY);
+      return;
+    }
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+      loggedIn: true,
+      role: session.role,
+      label: session.label,
+      custName: $("custName").value.trim(),
+      custPhone: $("custPhone").value.trim()
+    }));
+  } catch (e) {}
+}
+
 let db = structuredClone(initial);
-let session = { loggedIn: false, role: "customer", label: "" };
+let session = loadSavedSession();
 let selectedLoginRole = "customer";
 let cart = [];
 let cartModalOpen = false;
 let inspectedCustomerId = null;
 let knownPendingIds = null;
 let hasNewPendingNotification = false;
-
-const $ = id => document.getElementById(id);
-const money = n => Number(n).toLocaleString("ar-EG") + " ج.م";
-const dt = s => new Date(s).toLocaleString("ar-EG");
 
 function setSyncMessage(msg) {
   $("syncStatus").textContent = msg;
@@ -476,10 +504,12 @@ async function save() {
   try {
     await setDoc(cafeDocRef, db);
     setSyncMessage("متصل بـ Firebase — تمت المزامنة");
+    return true;
   } catch (e) {
     console.error(e);
     setSyncMessage(`تعذر الحفظ (${e.code || e.message || "خطأ"})`);
     alert("تعذر حفظ التغيير في Firebase: " + (e.message || e.code || ""));
+    return false;
   }
 }
 
@@ -544,6 +574,7 @@ async function handleLogin() {
     }
 
     session = { loggedIn: true, role: "customer", label: `العميل: ${name}` };
+    persistSession();
     render();
     return;
   }
@@ -556,6 +587,7 @@ async function handleLogin() {
       return alert("الرقم السري للكاشير غير صحيح.");
     }
     session = { loggedIn: true, role: "cashier", label: "الكاشير" };
+    persistSession();
     render();
     return;
   }
@@ -565,12 +597,14 @@ async function handleLogin() {
       return alert("الرقم السري للمدير غير صحيح.");
     }
     session = { loggedIn: true, role: "admin", label: "المدير العام" };
+    persistSession();
     render();
   }
 }
 
 function logout() {
   session = { loggedIn: false, role: "customer", label: "" };
+  persistSession();
   cartModalOpen = false;
   inspectedCustomerId = null;
   $("loginStaffPin").value = "";
@@ -731,12 +765,14 @@ async function placeOrder() {
     };
     if (customerAdded) patch.customers = arrayUnion(c);
     await updateDoc(cafeDocRef, patch);
-    setSyncMessage("متصل بـ Firebase — تم إرسال الطلب للكاشير");
-    render();
+    await fetchLatestNow();
     alert("تم إرسال الطلب إلى الكاشير وهو الآن في صفحة الانتظار لحين تجهيزه وتأكيده.");
   } catch (e) {
-    await save();
-    alert("تم إرسال الطلب إلى الكاشير وهو الآن في صفحة الانتظار لحين تجهيزه وتأكيده.");
+    const ok = await save();
+    if (ok) {
+      await fetchLatestNow();
+      alert("تم إرسال الطلب إلى الكاشير وهو الآن في صفحة الانتظار لحين تجهيزه وتأكيده.");
+    }
   }
 }
 
@@ -834,13 +870,17 @@ function renderAccountModal(isCashierView) {
 }
 
 async function confirmOrder(orderId) {
+  await fetchLatestNow();
   const order = db.orders.find(o => o.id === orderId);
   if (!order) return;
   order.status = "confirmed";
   const remainingPending = db.orders.filter(o => o.status === "pending");
   if (remainingPending.length === 0) hasNewPendingNotification = false;
   db.audit.unshift(`تأكيد تجهيز الأوردر #${order.id} للعميل ${person(order.customerId).name}`);
-  await save();
+  const ok = await save();
+  if (ok) {
+    await fetchLatestNow();
+  }
 }
 
 async function recordPayment() {
@@ -1065,8 +1105,14 @@ $("recordPayBtn").addEventListener("click", recordPayment);
 $("savePinsBtn").addEventListener("click", savePins);
 $("addProductBtn").addEventListener("click", addProduct);
 $("resetBtn").addEventListener("click", resetDemo);
-$("custName").addEventListener("input", renderCustomer);
-$("custPhone").addEventListener("input", renderCustomer);
+$("custName").addEventListener("input", () => {
+  persistSession();
+  renderCustomer();
+});
+$("custPhone").addEventListener("input", () => {
+  persistSession();
+  renderCustomer();
+});
 render();
 </script>
 </body>
