@@ -429,6 +429,10 @@ function setSyncMessage(msg) {
   if ($("authSyncStatus")) $("authSyncStatus").textContent = msg;
 }
 
+function formatErr(e) {
+  return (e && (e.code || e.message)) ? `${e.code || ""} ${e.message || ""}`.trim() : "خطأ غير معروف";
+}
+
 function playAlertTone() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -495,10 +499,13 @@ async function fetchLatestNow() {
     const snap = await getDoc(cafeDocRef);
     if (snap.exists()) {
       applyRemoteData(snap.data());
+    } else {
+      setSyncMessage("متصل بـ Firebase — المستند غير منشأ بعد");
+      render();
     }
   } catch (e) {
     console.error(e);
-    setSyncMessage(`تعذر التحديث (${e.code || e.message || "اتصال"})`);
+    setSyncMessage(`تعذر التحديث: ${formatErr(e)}`);
   }
 }
 
@@ -516,22 +523,19 @@ async function save(fieldsToUpdate = null) {
     try {
       await updateDoc(cafeDocRef, payload);
     } catch (err) {
-      if (err && (err.code === "not-found" || String(err.message || "").includes("No document to update"))) {
+      if (err && (err.code === "not-found" || String(err.message || "").toLowerCase().includes("no document to update"))) {
         await setDoc(cafeDocRef, { ...db, ...payload });
       } else {
         throw err;
       }
     }
-    const verifySnap = await getDoc(cafeDocRef);
-    if (verifySnap.exists()) {
-      applyRemoteData(verifySnap.data());
-    }
     setSyncMessage("متصل بـ Firebase — تمت المزامنة");
     return true;
   } catch (e) {
     console.error(e);
-    setSyncMessage(`تعذر الحفظ (${e.code || e.message || "خطأ"})`);
-    alert("تعذر حفظ التغيير في Firebase: " + (e.message || e.code || ""));
+    const reason = formatErr(e);
+    setSyncMessage(`تعذر الحفظ: ${reason}`);
+    alert("تعذر حفظ التغيير في Firebase:\n" + reason);
     return false;
   } finally {
     isSaving = false;
@@ -547,13 +551,13 @@ onSnapshot(cafeDocRef, async (snap) => {
       await setDoc(cafeDocRef, initial);
     } catch (e) {
       console.error(e);
-      setSyncMessage(`تعذر إنشاء البيانات (${e.code || "تحقق من Rules"})`);
+      setSyncMessage(`تعذر إنشاء البيانات: ${formatErr(e)}`);
       render();
     }
   }
 }, (err) => {
   console.error(err);
-  setSyncMessage(`خطأ Firebase (${err.code || err.message || "اتصال"})`);
+  setSyncMessage(`خطأ Firebase: ${formatErr(err)}`);
   render();
 });
 
@@ -577,8 +581,6 @@ function selectLoginRole(role) {
 }
 
 async function handleLogin() {
-  await fetchLatestNow();
-
   if (selectedLoginRole === "customer") {
     const name = $("loginCustName").value.trim();
     const phone = $("loginCustPhone").value.trim();
@@ -759,8 +761,6 @@ async function placeOrder() {
   const name = $("custName").value.trim(), phone = $("custPhone").value.trim();
   if (!name || phone.length < 8 || !cart.length) return alert("اكتب الاسم ورقم هاتف وأضف منتجاً.");
 
-  await fetchLatestNow();
-
   let c = db.customers.find(x => x.phone === phone);
   let customerAdded = false;
   if (!c) {
@@ -783,6 +783,7 @@ async function placeOrder() {
   cartModalOpen = false;
   hasNewPendingNotification = true;
   if (Array.isArray(knownPendingIds)) knownPendingIds.push(newOrderId);
+  render();
 
   try {
     const patch = {
@@ -791,7 +792,7 @@ async function placeOrder() {
     };
     if (customerAdded) patch.customers = arrayUnion(c);
     await updateDoc(cafeDocRef, patch);
-    await fetchLatestNow();
+    setSyncMessage("متصل بـ Firebase — تمت المزامنة");
     alert("تم إرسال الطلب إلى الكاشير وهو الآن في صفحة الانتظار لحين تجهيزه وتأكيده.");
   } catch (e) {
     const ok = await save();
@@ -895,35 +896,22 @@ function renderAccountModal(isCashierView) {
 }
 
 async function confirmOrder(orderId) {
-  try {
-    setSyncMessage("جاري تثبيت تأكيد الأوردر في Firebase...");
-    const snap = await getDoc(cafeDocRef);
-    const currentOrders = snap.exists() ? normalizeOrders(snap.data().orders) : normalizeOrders(db.orders);
-    const currentAudit = snap.exists() && Array.isArray(snap.data().audit) ? snap.data().audit : [...db.audit];
+  if (isSaving) return;
+  const normalized = normalizeOrders(db.orders);
+  const target = normalized.find(o => Number(o.id) === Number(orderId));
+  if (!target) return;
 
-    const target = currentOrders.find(o => Number(o.id) === Number(orderId));
-    if (!target) {
-      await fetchLatestNow();
-      return;
-    }
+  setSyncMessage("جاري تثبيت تأكيد الأوردر في Firebase...");
+  target.status = "confirmed";
+  const updatedAudit = [`تأكيد تجهيز الأوردر #${target.id} للعميل ${person(target.customerId).name}`, ...db.audit];
 
-    target.status = "confirmed";
-    const updatedAudit = [`تأكيد تجهيز الأوردر #${target.id} للعميل ${person(target.customerId).name}`, ...currentAudit];
+  db.orders = normalized;
+  db.audit = updatedAudit;
+  knownPendingIds = normalized.filter(o => o.status === "pending").map(o => o.id);
+  if (knownPendingIds.length === 0) hasNewPendingNotification = false;
+  render();
 
-    db.orders = currentOrders;
-    db.audit = updatedAudit;
-
-    const ok = await save({ orders: currentOrders, audit: updatedAudit });
-    if (ok) {
-      knownPendingIds = currentOrders.filter(o => o.status === "pending").map(o => o.id);
-      if (knownPendingIds.length === 0) hasNewPendingNotification = false;
-      render();
-    }
-  } catch (e) {
-    console.error(e);
-    setSyncMessage(`تعذر تأكيد الأوردر (${e.code || e.message || "خطأ"})`);
-    alert("تعذر تأكيد الأوردر في Firebase: " + (e.message || e.code || ""));
-  }
+  await save({ orders: normalized, audit: updatedAudit });
 }
 
 async function recordPayment() {
@@ -1075,13 +1063,12 @@ async function resetDemo() {
     isSaving = true;
     try {
       await setDoc(cafeDocRef, db);
-      const snap = await getDoc(cafeDocRef);
-      if (snap.exists()) applyRemoteData(snap.data());
       setSyncMessage("متصل بـ Firebase — تمت المزامنة");
+      render();
     } catch (e) {
       console.error(e);
-      setSyncMessage(`تعذر الحفظ (${e.code || e.message || "خطأ"})`);
-      alert("تعذر إعادة الضبط في Firebase: " + (e.message || e.code || ""));
+      setSyncMessage(`تعذر الحفظ: ${formatErr(e)}`);
+      alert("تعذر إعادة الضبط في Firebase:\n" + formatErr(e));
     } finally {
       isSaving = false;
     }
