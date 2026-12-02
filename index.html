@@ -47,7 +47,7 @@ main{max-width:1120px;margin:20px auto;padding:0 14px}.panel{background:var(--pa
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCW959FsywNqRGgkH8kKFR8v_kKLp_BXnA",
@@ -61,7 +61,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 try { getAnalytics(app); } catch (e) {}
-const firestore = getFirestore(app);
+const firestore = initializeFirestore(app, { experimentalForceLongPolling: true });
 const cafeDocRef = doc(firestore, "cafes", "abou_aouf_cafe");
 
 const initial = {
@@ -99,8 +99,8 @@ async function save() {
     $("syncStatus").textContent = "متصل بـ Firebase — تمت المزامنة";
   } catch (e) {
     console.error(e);
-    $("syncStatus").textContent = "تعذر الحفظ في Firebase (تحقق من Firestore أو قواعد الأمان)";
-    alert("تعذر حفظ التغيير في Firebase. تأكد من إنشاء Firestore Database في المشروع.");
+    $("syncStatus").textContent = `تعذر الحفظ (${e.code || e.message || "خطأ"})`;
+    alert("تعذر حفظ التغيير في Firebase: " + (e.message || e.code || ""));
   }
 }
 
@@ -117,11 +117,17 @@ onSnapshot(cafeDocRef, async (snap) => {
     $("syncStatus").textContent = "متصل بـ Firebase — مزامنة لحظية نشطة";
     render();
   } else {
-    await setDoc(cafeDocRef, initial);
+    try {
+      await setDoc(cafeDocRef, initial);
+    } catch (e) {
+      console.error(e);
+      $("syncStatus").textContent = `تعذر إنشاء البيانات (${e.code || "تحقق من Rules"})`;
+      render();
+    }
   }
 }, (err) => {
   console.error(err);
-  $("syncStatus").textContent = "خطأ في الاتصال بـ Firebase — فعّل Firestore Database";
+  $("syncStatus").textContent = `خطأ Firebase (${err.code || err.message || "اتصال"})`;
   render();
 });
 
