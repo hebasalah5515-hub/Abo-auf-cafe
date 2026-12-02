@@ -52,6 +52,8 @@ header{background:linear-gradient(135deg,var(--espresso),var(--roast));color:#ff
 
 main{max-width:1140px;margin:20px auto;padding:0 14px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.panel-head h2{margin:0}
 h2{font-size:18.5px;margin:0 0 14px;color:var(--espresso);display:flex;align-items:center;gap:7px}
 h3{font-size:15px;margin:14px 0 8px;color:var(--roast)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
@@ -207,6 +209,7 @@ th{color:var(--roast)}
     </div>
     <div class="header-controls">
       <span class="user-chip" id="activeUserChip">المستخدم: —</span>
+      <button class="alt" id="manualRefreshBtn">تحديث الآن</button>
       <button class="alt" id="resetBtn">إعادة ضبط البيانات</button>
       <button class="red" id="logoutBtn">تسجيل خروج</button>
     </div>
@@ -232,7 +235,13 @@ th{color:var(--roast)}
     <!-- واجهة الكاشير -->
     <section id="cashierView" class="hidden">
       <div id="cashierAlertBox" class="hidden"></div>
-      <div class="panel"><h2>شاشة الكاشير</h2><div class="grid" id="cashStats"></div></div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>شاشة الكاشير</h2>
+          <button class="alt" id="cashierRefreshBtn">تحديث الطلبات</button>
+        </div>
+        <div class="grid" id="cashStats"></div>
+      </div>
       <div class="panel"><h2>طلبات في الانتظار (مستلمة من العميل)</h2><div id="pendingOrders"></div></div>
       <div class="panel"><h2>حسابات العملاء</h2><div id="customerAccounts"></div></div>
       <div class="panel">
@@ -331,7 +340,7 @@ th{color:var(--roast)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-import { initializeFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, doc, setDoc, getDoc, updateDoc, arrayUnion, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCW959FsywNqRGgkH8kKFR8v_kKLp_BXnA",
@@ -345,7 +354,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 try { getAnalytics(app); } catch (e) {}
-const firestore = initializeFirestore(app, { experimentalForceLongPolling: true });
+const firestore = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 const cafeDocRef = doc(firestore, "cafes", "abou_aouf_cafe");
 
 const defaultPins = { cashier: "1234", admin: "0000" };
@@ -423,6 +432,46 @@ function normalizePins(rawPins) {
   return { cashier: cPin, admin: aPin };
 }
 
+function applyRemoteData(data) {
+  const normalizedOrders = normalizeOrders(data.orders);
+  const currentPendingIds = normalizedOrders.filter(o => o.status === "pending").map(o => o.id);
+
+  if (knownPendingIds !== null) {
+    const newlyArrived = currentPendingIds.filter(id => !knownPendingIds.includes(id));
+    if (newlyArrived.length > 0) {
+      hasNewPendingNotification = true;
+      playAlertTone();
+    }
+  } else if (currentPendingIds.length > 0) {
+    hasNewPendingNotification = true;
+  }
+  knownPendingIds = currentPendingIds;
+
+  db = {
+    pins: normalizePins(data.pins),
+    products: Array.isArray(data.products) ? data.products : [],
+    customers: Array.isArray(data.customers) ? data.customers : [],
+    orders: normalizedOrders,
+    payments: Array.isArray(data.payments) ? data.payments : [],
+    audit: Array.isArray(data.audit) ? data.audit : []
+  };
+  setSyncMessage("متصل بـ Firebase — مزامنة لحظية نشطة");
+  render();
+}
+
+async function fetchLatestNow() {
+  try {
+    setSyncMessage("جاري تحديث البيانات من Firebase...");
+    const snap = await getDoc(cafeDocRef);
+    if (snap.exists()) {
+      applyRemoteData(snap.data());
+    }
+  } catch (e) {
+    console.error(e);
+    setSyncMessage(`تعذر التحديث (${e.code || e.message || "اتصال"})`);
+  }
+}
+
 async function save() {
   try {
     await setDoc(cafeDocRef, db);
@@ -436,31 +485,7 @@ async function save() {
 
 onSnapshot(cafeDocRef, async (snap) => {
   if (snap.exists()) {
-    const data = snap.data();
-    const normalizedOrders = normalizeOrders(data.orders);
-    const currentPendingIds = normalizedOrders.filter(o => o.status === "pending").map(o => o.id);
-
-    if (knownPendingIds !== null) {
-      const newlyArrived = currentPendingIds.filter(id => !knownPendingIds.includes(id));
-      if (newlyArrived.length > 0) {
-        hasNewPendingNotification = true;
-        playAlertTone();
-      }
-    } else if (currentPendingIds.length > 0) {
-      hasNewPendingNotification = true;
-    }
-    knownPendingIds = currentPendingIds;
-
-    db = {
-      pins: normalizePins(data.pins),
-      products: Array.isArray(data.products) ? data.products : [],
-      customers: Array.isArray(data.customers) ? data.customers : [],
-      orders: normalizedOrders,
-      payments: Array.isArray(data.payments) ? data.payments : [],
-      audit: Array.isArray(data.audit) ? data.audit : []
-    };
-    setSyncMessage("متصل بـ Firebase — مزامنة لحظية نشطة");
-    render();
+    applyRemoteData(snap.data());
   } else {
     try {
       await setDoc(cafeDocRef, initial);
@@ -475,6 +500,11 @@ onSnapshot(cafeDocRef, async (snap) => {
   setSyncMessage(`خطأ Firebase (${err.code || err.message || "اتصال"})`);
   render();
 });
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") fetchLatestNow();
+});
+window.addEventListener("focus", fetchLatestNow);
 
 function selectLoginRole(role) {
   selectedLoginRole = role;
@@ -491,6 +521,8 @@ function selectLoginRole(role) {
 }
 
 async function handleLogin() {
+  await fetchLatestNow();
+
   if (selectedLoginRole === "customer") {
     const name = $("loginCustName").value.trim();
     const phone = $("loginCustPhone").value.trim();
@@ -524,7 +556,6 @@ async function handleLogin() {
       return alert("الرقم السري للكاشير غير صحيح.");
     }
     session = { loggedIn: true, role: "cashier", label: "الكاشير" };
-    db.audit.unshift("تسجيل دخول إلى واجهة الكاشير");
     render();
     return;
   }
@@ -534,7 +565,6 @@ async function handleLogin() {
       return alert("الرقم السري للمدير غير صحيح.");
     }
     session = { loggedIn: true, role: "admin", label: "المدير العام" };
-    db.audit.unshift("تسجيل دخول إلى لوحة المدير");
     render();
   }
 }
@@ -668,24 +698,46 @@ function removeCart(i) {
 async function placeOrder() {
   const name = $("custName").value.trim(), phone = $("custPhone").value.trim();
   if (!name || phone.length < 8 || !cart.length) return alert("اكتب الاسم ورقم هاتف وأضف منتجاً.");
+
+  await fetchLatestNow();
+
   let c = db.customers.find(x => x.phone === phone);
+  let customerAdded = false;
   if (!c) {
     c = { id: Math.max(0, ...db.customers.map(x => x.id)) + 1, name, phone };
     db.customers.push(c);
+    customerAdded = true;
   } else {
     c.name = name;
   }
+
   const items = cart.map(x => ({ name: x.name, qty: x.qty, price: x.price }));
   const total = items.reduce((a, x) => a + x.qty * x.price, 0);
   const newOrderId = Date.now();
-  db.orders.push({ id: newOrderId, customerId: c.id, items, total, status: "pending", date: new Date().toISOString() });
-  db.audit.unshift(`طلب جديد قيد التجهيز من ${name} بإجمالي ${money(total)}`);
+  const newOrder = { id: newOrderId, customerId: c.id, items, total, status: "pending", date: new Date().toISOString() };
+  const auditEntry = `طلب جديد قيد التجهيز من ${name} بإجمالي ${money(total)}`;
+
+  db.orders.push(newOrder);
+  db.audit.unshift(auditEntry);
   cart = [];
   cartModalOpen = false;
   hasNewPendingNotification = true;
   if (Array.isArray(knownPendingIds)) knownPendingIds.push(newOrderId);
-  await save();
-  alert("تم إرسال الطلب إلى الكاشير وهو الآن في صفحة الانتظار لحين تجهيزه وتأكيده.");
+
+  try {
+    const patch = {
+      orders: arrayUnion(newOrder),
+      audit: arrayUnion(auditEntry)
+    };
+    if (customerAdded) patch.customers = arrayUnion(c);
+    await updateDoc(cafeDocRef, patch);
+    setSyncMessage("متصل بـ Firebase — تم إرسال الطلب للكاشير");
+    render();
+    alert("تم إرسال الطلب إلى الكاشير وهو الآن في صفحة الانتظار لحين تجهيزه وتأكيده.");
+  } catch (e) {
+    await save();
+    alert("تم إرسال الطلب إلى الكاشير وهو الآن في صفحة الانتظار لحين تجهيزه وتأكيده.");
+  }
 }
 
 function account(id) {
@@ -966,6 +1018,8 @@ $("loginStaffPin").addEventListener("keydown", (e) => {
   if (e.key === "Enter") handleLogin();
 });
 $("logoutBtn").addEventListener("click", logout);
+$("manualRefreshBtn").addEventListener("click", fetchLatestNow);
+$("cashierRefreshBtn").addEventListener("click", fetchLatestNow);
 
 $("openCartBtn").addEventListener("click", () => {
   if (!cart.length) return;
