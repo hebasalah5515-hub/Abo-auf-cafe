@@ -5,9 +5,51 @@
 <title>ABOU AOUF CAFE — Firebase Sync</title>
 <style>
 :root{--cream:#f4ead8;--paper:#fffaf1;--brown:#4a2d20;--mid:#8b5e3c;--tan:#d7b994;--line:#e7d7c2;--green:#55734d;--red:#a34d3d}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--brown);font-family:Tahoma,Arial,sans-serif}header{background:var(--brown);color:#fff4e3;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:800;font-size:20px}.brand small{display:block;color:#d9bd9c;font-size:11px;font-weight:400;margin-top:4px}
-main{max-width:1120px;margin:20px auto;padding:0 14px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:15px;box-shadow:0 5px 18px #56361a0c}h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:14px 0 8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1;min-width:130px}label{display:block;font-size:13px;color:var(--mid);margin-bottom:5px}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--brown);font:inherit}button{border:0;border-radius:9px;padding:10px 13px;background:var(--brown);color:#fff4e3;font:inherit;font-weight:bold;cursor:pointer}button.alt{background:#ead9c2;color:var(--brown)}button.red{background:var(--red)}.notice{padding:11px 13px;background:#edf2e8;color:#385334;border-radius:11px;margin-bottom:13px;font-size:13px}.warning{background:#fff0dc;color:#79512c}.product{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}.photo{height:125px;background:#ead9c2;display:grid;place-items:center;font-size:48px;color:var(--mid);overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.info{padding:11px}.muted{font-size:12px;color:#927b65}.price{font-weight:bold;color:var(--mid);margin:8px 0}.stat{background:#f1e4d1;border-radius:12px;padding:13px}.stat b{display:block;font-size:20px;margin-top:5px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--mid)}.hidden{display:none!important}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions>*{flex:0 0 auto}.empty{color:#927b65;font-size:13px;padding:10px 0}.editbox{background:#f7efdf;border-radius:12px;padding:12px;margin-top:10px}.editbox input{margin-bottom:8px}.tiny{font-size:11px;color:#927b65}
-@media(max-width:600px){.brand{font-size:17px}main{margin:13px auto}.panel{padding:13px}table{font-size:11px}td,th{padding:6px}}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--brown);font-family:Tahoma,Arial,sans-serif;padding-bottom:88px}header{background:var(--brown);color:#fff4e3;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:800;font-size:20px}.brand small{display:block;color:#d9bd9c;font-size:11px;font-weight:400;margin-top:4px}
+main{max-width:1120px;margin:20px auto;padding:0 14px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:15px;box-shadow:0 5px 18px #56361a0c}h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:14px 0 8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1;min-width:130px}label{display:block;font-size:13px;color:var(--mid);margin-bottom:5px}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--brown);font:inherit}button{border:0;border-radius:9px;padding:10px 13px;background:var(--brown);color:#fff4e3;font:inherit;font-weight:bold;cursor:pointer}button.alt{background:#ead9c2;color:var(--brown)}button.red{background:var(--red)}button.ok{background:var(--green)}.notice{padding:11px 13px;background:#edf2e8;color:#385334;border-radius:11px;margin-bottom:13px;font-size:13px}.warning{background:#fff0dc;color:#79512c}
+
+/* إشعار الطلب الجديد عند الكاشير */
+.order-alert{background:#fff3d6;border:1px solid #e3b868;color:#5a3714;padding:12px 14px;border-radius:13px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 4px 12px #7a4e1614}
+.badge-pending{display:inline-block;background:#fff0d4;color:#8a5216;border:1px solid #e6c28a;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:bold}
+.badge-done{display:inline-block;background:#e6f2e3;color:#2f5929;border:1px solid #b5d4af;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:bold}
+.pending-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:10px}
+.pending-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+
+/* شبكة مربعات المنيو في واجهة العميل */
+#menu.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
+#menu.menu-grid .product{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:1/1.18;box-shadow:0 3px 10px #56361a08}
+#menu.menu-grid .photo{height:52%;min-height:92px;background:#ead9c2;display:grid;place-items:center;font-size:40px;color:var(--mid);overflow:hidden}
+#menu.menu-grid .photo img{width:100%;height:100%;object-fit:cover}
+#menu.menu-grid .info{padding:10px;display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:4px;text-align:center}
+#menu.menu-grid .info b{font-size:14px;line-height:1.3}
+#menu.menu-grid .muted{font-size:11px;color:#927b65}
+#menu.menu-grid .price{font-weight:bold;color:var(--mid);font-size:13px;margin:2px 0 4px}
+#menu.menu-grid .info button{width:100%;padding:8px 10px;font-size:12px;border-radius:8px}
+
+/* شريط السلة السفلي الثابت وصفحة السلة المنبثقة */
+.floating-cart-bar{position:fixed;bottom:14px;left:14px;right:14px;max-width:680px;margin:0 auto;background:var(--brown);color:#fff4e3;border:1px solid #6b4534;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 10px 24px #2a170e45;z-index:90}
+.floating-cart-meta{display:flex;flex-direction:column;gap:2px}
+.floating-cart-meta b{font-size:14px}
+.floating-cart-meta span{font-size:12px;color:#e6ccb0}
+.floating-cart-btn{background:#f4ead8;color:var(--brown);padding:9px 14px;border-radius:11px;font-size:13px;white-space:nowrap}
+
+.cart-modal-backdrop{position:fixed;inset:0;background:#1f110a88;display:flex;align-items:flex-end;justify-content:center;z-index:120;padding:12px}
+.cart-modal{background:var(--paper);border:1px solid var(--line);border-radius:20px;width:100%;max-width:640px;max-height:86vh;overflow-y:auto;padding:18px;box-shadow:0 14px 36px #00000040}
+.cart-modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.qty-box{display:flex;align-items:center;gap:6px}
+.qty-box button{padding:4px 9px;font-size:13px;border-radius:7px}
+
+.product{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}.photo{height:125px;background:#ead9c2;display:grid;place-items:center;font-size:48px;color:var(--mid);overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.info{padding:11px}.muted{font-size:12px;color:#927b65}.price{font-weight:bold;color:var(--mid);margin:8px 0}.stat{background:#f1e4d1;border-radius:12px;padding:13px}.stat b{display:block;font-size:20px;margin-top:5px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--mid)}.hidden{display:none!important}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions>*{flex:0 0 auto}.empty{color:#927b65;font-size:13px;padding:10px 0}.editbox{background:#f7efdf;border-radius:12px;padding:12px;margin-top:10px}.editbox input{margin-bottom:8px}.tiny{font-size:11px;color:#927b65}
+@media(max-width:600px){
+  .brand{font-size:17px}main{margin:13px auto}.panel{padding:13px}table{font-size:11px}td,th{padding:6px}
+  #menu.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #menu.menu-grid .product{aspect-ratio:1/1.22}
+  #menu.menu-grid .photo{font-size:34px;min-height:78px}
+  #menu.menu-grid .info{padding:8px}
+  #menu.menu-grid .info b{font-size:13px}
+  .cart-modal{border-radius:18px 18px 14px 14px;padding:15px}
+}
 </style></head>
 <body>
 <header>
@@ -26,15 +68,16 @@ main{max-width:1120px;margin:20px auto;padding:0 14px}.panel{background:var(--pa
 <div class="notice warning">تنبيه: هذه النسخة مخصصة للتجربة؛ أضف Firebase Authentication وقواعد أمان صارمة قبل الاستخدام التجاري الفعلي، وتجنب رفع صور كبيرة جداً مباشرة داخل مستندات Firestore (حد المستند 1 ميجابايت).</div>
 <section id="customerView">
   <div class="panel"><h2>أهلاً بيك في أبو عوف كافي</h2><div class="row"><div><label>اسم العميل</label><input id="custName" value="أحمد محمد"></div><div><label>رقم هاتف تجريبي</label><input id="custPhone" value="01000000001"></div></div></div>
-  <div class="panel"><h2>المنيو</h2><div id="menu" class="grid"></div></div>
-  <div class="panel"><h2>سلة الطلبات</h2><div id="cart"></div><div class="actions"><button id="placeOrderBtn">تأكيد الطلب</button></div></div>
+  <div class="panel"><h2>المنيو</h2><div id="menu" class="menu-grid"></div></div>
   <div class="panel"><h2>حسابي</h2><div id="myAccount"></div></div>
 </section>
 <section id="cashierView" class="hidden">
+  <div id="cashierAlertBox" class="hidden"></div>
   <div class="panel"><h2>شاشة الكاشير</h2><div class="grid" id="cashStats"></div></div>
+  <div class="panel"><h2>طلبات في الانتظار (مستلمة من العميل)</h2><div id="pendingOrders"></div></div>
   <div class="panel"><h2>حسابات العملاء</h2><div id="customerAccounts"></div></div>
   <div class="panel"><h2>تسجيل سداد</h2><div class="row"><div><label>العميل</label><select id="payCustomer"></select></div><div><label>المبلغ (ج.م)</label><input id="payAmount" type="number" min="1"></div><div><button id="recordPayBtn">تسجيل السداد</button></div></div><p id="paymentNotice" class="muted"></p></div>
-  <div class="panel"><h2>كل الطلبات</h2><div id="allOrders"></div></div>
+  <div class="panel"><h2>الطلبات المؤكدة / المكتملة</h2><div id="allOrders"></div></div>
 </section>
 <section id="adminView" class="hidden">
   <div class="panel"><h2>لوحة المدير الرئيسي</h2><div id="adminStats" class="grid"></div></div>
@@ -43,6 +86,30 @@ main{max-width:1120px;margin:20px auto;padding:0 14px}.panel{background:var(--pa
   <div class="panel"><h2>سجل العمليات</h2><div id="audit"></div></div>
 </section>
 </main>
+
+<!-- شريط السلة السفلي الثابت -->
+<div id="floatingCartBar" class="floating-cart-bar hidden">
+  <div class="floating-cart-meta">
+    <b id="floatingCartSummary">السلة: 0 منتج</b>
+    <span id="floatingCartTotal">الإجمالي: 0 ج.م</span>
+  </div>
+  <button class="floating-cart-btn" id="openCartBtn">فتح السلة وتأكيد الطلب</button>
+</div>
+
+<!-- صفحة/نافذة السلة المنبثقة -->
+<div id="cartModalBackdrop" class="cart-modal-backdrop hidden">
+  <div class="cart-modal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+    <div class="cart-modal-head">
+      <h2 id="cartModalTitle" style="margin:0">🛒 سلة الطلبات</h2>
+      <button class="alt" id="closeCartBtn">إغلاق</button>
+    </div>
+    <div id="cartItemsList"></div>
+    <div class="actions" style="justify-content:space-between;align-items:center;margin-top:14px">
+      <button class="alt" id="clearCartBtn">تفريغ السلة</button>
+      <button class="ok" id="placeOrderBtn">تأكيد الطلب</button>
+    </div>
+  </div>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -77,8 +144,8 @@ const initial = {
     { id: 2, name: "منى علي", phone: "01000000002" }
   ],
   orders: [
-    { id: 1001, customerId: 1, items: [{ name: "كابتشينو", qty: 1, price: 50 }, { name: "تشيز كيك", qty: 1, price: 70 }], total: 120, date: new Date(Date.now() - 86400000).toISOString() },
-    { id: 1002, customerId: 2, items: [{ name: "آيس لاتيه", qty: 2, price: 60 }], total: 120, date: new Date().toISOString() }
+    { id: 1001, customerId: 1, items: [{ name: "كابتشينو", qty: 1, price: 50 }, { name: "تشيز كيك", qty: 1, price: 70 }], total: 120, status: "confirmed", date: new Date(Date.now() - 86400000).toISOString() },
+    { id: 1002, customerId: 2, items: [{ name: "آيس لاتيه", qty: 2, price: 60 }], total: 120, status: "pending", date: new Date().toISOString() }
   ],
   payments: [
     { id: 1, customerId: 1, amount: 50, date: new Date().toISOString() }
@@ -88,10 +155,39 @@ const initial = {
 
 let db = structuredClone(initial);
 let cart = [];
+let cartModalOpen = false;
+let knownPendingIds = null;
+let hasNewPendingNotification = false;
 
 const $ = id => document.getElementById(id);
 const money = n => Number(n).toLocaleString("ar-EG") + " ج.م";
 const dt = s => new Date(s).toLocaleString("ar-EG");
+
+function playAlertTone() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(740, ctx.currentTime);
+    osc.frequency.setValueAtTime(980, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.34);
+  } catch (e) {}
+}
+
+function normalizeOrders(ordersList) {
+  return (Array.isArray(ordersList) ? ordersList : []).map(o => ({
+    ...o,
+    status: o.status === "pending" ? "pending" : "confirmed"
+  }));
+}
 
 async function save() {
   try {
@@ -107,10 +203,24 @@ async function save() {
 onSnapshot(cafeDocRef, async (snap) => {
   if (snap.exists()) {
     const data = snap.data();
+    const normalizedOrders = normalizeOrders(data.orders);
+    const currentPendingIds = normalizedOrders.filter(o => o.status === "pending").map(o => o.id);
+
+    if (knownPendingIds !== null) {
+      const newlyArrived = currentPendingIds.filter(id => !knownPendingIds.includes(id));
+      if (newlyArrived.length > 0) {
+        hasNewPendingNotification = true;
+        playAlertTone();
+      }
+    } else if (currentPendingIds.length > 0) {
+      hasNewPendingNotification = true;
+    }
+    knownPendingIds = currentPendingIds;
+
     db = {
       products: Array.isArray(data.products) ? data.products : [],
       customers: Array.isArray(data.customers) ? data.customers : [],
-      orders: Array.isArray(data.orders) ? data.orders : [],
+      orders: normalizedOrders,
       payments: Array.isArray(data.payments) ? data.payments : [],
       audit: Array.isArray(data.audit) ? data.audit : []
     };
@@ -141,11 +251,17 @@ function person(id) {
 function img(p) {
   return p.image ? `<img src="${p.image}" alt="${p.name}">` : (p.emoji || "☕");
 }
+function statusBadge(o) {
+  return o.status === "pending"
+    ? '<span class="badge-pending">في الانتظار</span>'
+    : '<span class="badge-done">مؤكد</span>';
+}
 
 function render() {
   const r = $("role").value;
   ["customer", "cashier", "admin"].forEach(x => $(x + "View").classList.toggle("hidden", x !== r));
   renderCustomer();
+  renderCartUI(r === "customer");
   renderCashier();
   renderAdmin();
 }
@@ -163,26 +279,70 @@ function renderCustomer() {
     </article>
   `).join("") || '<p class="empty">المنيو غير متاح حالياً.</p>';
 
-  $("cart").innerHTML = cart.length
-    ? cart.map((x, i) => `<div class="row"><span>${x.name} × ${x.qty}</span><b>${money(x.price * x.qty)}</b><button class="alt" data-del="${i}">حذف</button></div>`).join("")
-      + `<p><b>الإجمالي: ${money(cart.reduce((a, x) => a + x.price * x.qty, 0))}</b></p>`
-    : "السلة فارغة.";
-
   const c = db.customers.find(x => x.phone === $("custPhone").value.trim());
   $("myAccount").innerHTML = c ? account(c.id) : "عند أول طلب سيتم إنشاء حساب تلقائياً.";
 }
 
-window.addCart = id => {
+function renderCartUI(isCustomerView) {
+  const totalCount = cart.reduce((a, x) => a + x.qty, 0);
+  const totalAmount = cart.reduce((a, x) => a + x.price * x.qty, 0);
+
+  if (isCustomerView && totalCount > 0) {
+    $("floatingCartBar").classList.remove("hidden");
+    $("floatingCartSummary").textContent = `السلة: ${totalCount} ${totalCount === 1 ? "منتج" : "منتجات"}`;
+    $("floatingCartTotal").textContent = `الإجمالي: ${money(totalAmount)}`;
+  } else {
+    $("floatingCartBar").classList.add("hidden");
+    if (!isCustomerView) {
+      cartModalOpen = false;
+    }
+  }
+
+  $("cartModalBackdrop").classList.toggle("hidden", !(cartModalOpen && isCustomerView && totalCount > 0));
+
+  if (!cart.length) {
+    $("cartItemsList").innerHTML = '<p class="empty">السلة فارغة حالياً.</p>';
+    return;
+  }
+
+  $("cartItemsList").innerHTML = cart.map((x, i) => `
+    <div class="cart-item">
+      <div>
+        <b>${x.name}</b>
+        <div class="muted">${money(x.price)} للوحدة</div>
+      </div>
+      <div class="qty-box">
+        <button class="alt" data-dec="${i}">-</button>
+        <b>${x.qty}</b>
+        <button class="alt" data-inc="${i}">+</button>
+        <b>${money(x.price * x.qty)}</b>
+        <button class="red" data-del="${i}">حذف</button>
+      </div>
+    </div>
+  `).join("") + `<p style="margin-top:12px;font-size:15px"><b>الإجمالي الكلي: ${money(totalAmount)}</b></p>`;
+}
+
+function addCart(id) {
   const p = db.products.find(x => x.id === id);
   if (!p) return;
   const x = cart.find(item => item.id === id);
   if (x) x.qty++; else cart.push({ ...p, qty: 1 });
-  renderCustomer();
-};
-window.removeCart = i => {
+  renderCartUI($("role").value === "customer");
+}
+
+function changeQty(i, delta) {
+  if (!cart[i]) return;
+  cart[i].qty += delta;
+  if (cart[i].qty <= 0) cart.splice(i, 1);
+  if (!cart.length) cartModalOpen = false;
+  renderCartUI($("role").value === "customer");
+}
+
+function removeCart(i) {
   cart.splice(i, 1);
-  renderCustomer();
-};
+  if (!cart.length) cartModalOpen = false;
+  renderCartUI($("role").value === "customer");
+}
 
 async function placeOrder() {
   const name = $("custName").value.trim(), phone = $("custPhone").value.trim();
@@ -196,11 +356,15 @@ async function placeOrder() {
   }
   const items = cart.map(x => ({ name: x.name, qty: x.qty, price: x.price }));
   const total = items.reduce((a, x) => a + x.qty * x.price, 0);
-  db.orders.push({ id: Date.now(), customerId: c.id, items, total, date: new Date().toISOString() });
-  db.audit.unshift(`طلب جديد من ${name} بإجمالي ${money(total)}`);
+  const newOrderId = Date.now();
+  db.orders.push({ id: newOrderId, customerId: c.id, items, total, status: "pending", date: new Date().toISOString() });
+  db.audit.unshift(`طلب جديد قيد التجهيز من ${name} بإجمالي ${money(total)}`);
   cart = [];
+  cartModalOpen = false;
+  hasNewPendingNotification = true;
+  if (Array.isArray(knownPendingIds)) knownPendingIds.push(newOrderId);
   await save();
-  alert("تم إرسال الطلب وتحديث البيانات.");
+  alert("تم إرسال الطلب إلى الكاشير وهو الآن في صفحة الانتظار لحين تجهيزه وتأكيده.");
 }
 
 function account(id) {
@@ -213,32 +377,82 @@ function account(id) {
       <div class="stat">المتبقي<b>${money(balance(id))}</b></div>
     </div>
     <h3>الطلبات</h3>
-    ${os.length ? `<table><tr><th>التاريخ</th><th>الطلب</th><th>الإجمالي</th></tr>${os.map(o => `<tr><td>${dt(o.date)}</td><td>${o.items.map(i => i.name + " × " + i.qty).join("، ")}</td><td>${money(o.total)}</td></tr>`).join("")}</table>` : "لا توجد طلبات"}
+    ${os.length ? `<table><tr><th>التاريخ</th><th>الطلب</th><th>الحالة</th><th>الإجمالي</th></tr>${os.slice().reverse().map(o => `<tr><td>${dt(o.date)}</td><td>${o.items.map(i => i.name + " × " + i.qty).join("، ")}</td><td>${statusBadge(o)}</td><td>${money(o.total)}</td></tr>`).join("")}</table>` : "لا توجد طلبات"}
     <h3>المدفوعات</h3>
     ${ps.map(p => `<p>${money(p.amount)} — ${dt(p.date)}</p>`).join("") || "لا توجد مدفوعات."}
   `;
 }
 
 function renderCashier() {
+  const pending = db.orders.filter(o => o.status === "pending");
+  const confirmed = db.orders.filter(o => o.status !== "pending");
+
+  if (pending.length > 0 && hasNewPendingNotification) {
+    $("cashierAlertBox").classList.remove("hidden");
+    $("cashierAlertBox").innerHTML = `
+      <div class="order-alert">
+        <div>
+          <b>🔔 إشعار طلب جديد!</b>
+          <div class="muted" style="color:#6d441a">يوجد ${pending.length} ${pending.length === 1 ? "أوردر مستلم في الانتظار" : "أوردرات مستلمة في الانتظار"} للتجهيز والتأكيد.</div>
+        </div>
+        <button class="alt" id="dismissAlertBtn">إخفاء التنبيه</button>
+      </div>
+    `;
+  } else {
+    $("cashierAlertBox").classList.add("hidden");
+    $("cashierAlertBox").innerHTML = "";
+  }
+
   $("cashStats").innerHTML = `
+    <div class="stat">في الانتظار<b>${pending.length}</b></div>
     <div class="stat">العملاء<b>${db.customers.length}</b></div>
-    <div class="stat">الطلبات<b>${db.orders.length}</b></div>
+    <div class="stat">الطلبات المؤكدة<b>${confirmed.length}</b></div>
     <div class="stat">المديونيات<b>${money(db.customers.reduce((a, c) => a + Math.max(0, balance(c.id)), 0))}</b></div>
   `;
+
+  $("pendingOrders").innerHTML = pending.length
+    ? pending.slice().reverse().map(o => `
+      <div class="pending-card">
+        <div class="pending-top">
+          <div>
+            <b>أوردر #${o.id} — ${person(o.customerId).name}</b>
+            <span class="badge-pending">مستلم • في الانتظار</span>
+            <div class="muted">${dt(o.date)} • هاتف: ${person(o.customerId).phone}</div>
+          </div>
+          <button class="ok" data-confirm-order="${o.id}">تأكيد الأوردر</button>
+        </div>
+        <div>${o.items.map(i => `${i.name} × ${i.qty}`).join("، ")} — <b>الإجمالي: ${money(o.total)}</b></div>
+      </div>
+    `).join("")
+    : '<p class="empty">لا توجد طلبات في الانتظار حالياً.</p>';
+
   $("customerAccounts").innerHTML = `
     <table><tr><th>العميل</th><th>الهاتف</th><th>الرصيد</th><th>الحساب</th></tr>
     ${db.customers.map(c => `<tr><td>${c.name}</td><td>${c.phone}</td><td>${money(balance(c.id))}</td><td><button class="alt" data-acc="${c.id}">عرض</button></td></tr>`).join("")}
     </table>
   `;
   $("payCustomer").innerHTML = db.customers.map(c => `<option value="${c.id}">${c.name} — ${c.phone}</option>`).join("");
-  $("allOrders").innerHTML = `
-    <table><tr><th>رقم</th><th>العميل</th><th>التاريخ</th><th>الطلب</th><th>الإجمالي</th></tr>
-    ${db.orders.slice().reverse().map(o => `<tr><td>${o.id}</td><td>${person(o.customerId).name}</td><td>${dt(o.date)}</td><td>${o.items.map(i => i.name + " × " + i.qty).join("، ")}</td><td>${money(o.total)}</td></tr>`).join("")}
-    </table>
-  `;
+
+  $("allOrders").innerHTML = confirmed.length
+    ? `<table><tr><th>رقم</th><th>العميل</th><th>التاريخ</th><th>الطلب</th><th>الإجمالي</th></tr>
+      ${confirmed.slice().reverse().map(o => `<tr><td>${o.id}</td><td>${person(o.customerId).name}</td><td>${dt(o.date)}</td><td>${o.items.map(i => i.name + " × " + i.qty).join("، ")}</td><td>${money(o.total)}</td></tr>`).join("")}
+      </table>`
+    : '<p class="empty">لا توجد طلبات مؤكدة بعد.</p>';
 }
 
-window.alertAccount = id => alert(person(id).name + "\n" + person(id).phone + "\nالمتبقي: " + money(balance(id)));
+async function confirmOrder(orderId) {
+  const order = db.orders.find(o => o.id === orderId);
+  if (!order) return;
+  order.status = "confirmed";
+  const remainingPending = db.orders.filter(o => o.status === "pending");
+  if (remainingPending.length === 0) hasNewPendingNotification = false;
+  db.audit.unshift(`تأكيد تجهيز الأوردر #${order.id} للعميل ${person(order.customerId).name}`);
+  await save();
+}
+
+function alertAccount(id) {
+  alert(person(id).name + "\n" + person(id).phone + "\nالمتبقي: " + money(balance(id)));
+}
 
 async function recordPayment() {
   const id = Number($("payCustomer").value), amount = Number($("payAmount").value);
@@ -302,7 +516,7 @@ function renderAdmin() {
   $("audit").innerHTML = db.audit.map(x => `<p>• ${x}</p>`).join("") || "لا توجد عمليات.";
 }
 
-window.editProduct = id => {
+function editProduct(id) {
   const p = db.products.find(x => x.id === id), el = $("editor" + id);
   el.classList.remove("hidden");
   el.innerHTML = `
@@ -316,9 +530,9 @@ window.editProduct = id => {
       <button class="alt" data-cancel-prod="${id}">إلغاء</button>
     </div>
   `;
-};
+}
 
-window.saveProduct = async id => {
+async function saveProduct(id) {
   const p = db.products.find(x => x.id === id);
   const name = $("name" + id).value.trim(), price = Number($("price" + id).value);
   if (!name || price <= 0) return alert("راجع الاسم والسعر.");
@@ -327,9 +541,9 @@ window.saveProduct = async id => {
   p.cat = $("cat" + id).value;
   db.audit.unshift(`تعديل المنتج: ${name}`);
   await save();
-};
+}
 
-window.changePhoto = id => {
+function changePhoto(id) {
   const input = document.createElement("input");
   input.type = "file";
   input.accept = "image/*";
@@ -346,19 +560,22 @@ window.changePhoto = id => {
     }
   };
   input.click();
-};
+}
 
-window.toggleProduct = async id => {
+async function toggleProduct(id) {
   const p = db.products.find(x => x.id === id);
   p.active = !p.active;
   db.audit.unshift(`${p.active ? "إظهار" : "إخفاء"} المنتج: ${p.name}`);
   await save();
-};
+}
 
 async function resetDemo() {
   if (confirm("إعادة كل البيانات في Firebase للوضع الافتراضي؟")) {
     db = structuredClone(initial);
     cart = [];
+    cartModalOpen = false;
+    knownPendingIds = null;
+    hasNewPendingNotification = false;
     await save();
   }
 }
@@ -366,13 +583,41 @@ async function resetDemo() {
 document.addEventListener("click", (e) => {
   const t = e.target;
   if (t.dataset.add) addCart(Number(t.dataset.add));
+  else if (t.dataset.inc) changeQty(Number(t.dataset.inc), 1);
+  else if (t.dataset.dec) changeQty(Number(t.dataset.dec), -1);
   else if (t.dataset.del) removeCart(Number(t.dataset.del));
+  else if (t.dataset.confirmOrder) confirmOrder(Number(t.dataset.confirmOrder));
   else if (t.dataset.acc) alertAccount(Number(t.dataset.acc));
   else if (t.dataset.edit) editProduct(Number(t.dataset.edit));
   else if (t.dataset.photo) changePhoto(Number(t.dataset.photo));
   else if (t.dataset.toggle) toggleProduct(Number(t.dataset.toggle));
   else if (t.dataset.saveProd) saveProduct(Number(t.dataset.saveProd));
   else if (t.dataset.cancelProd) $("editor" + t.dataset.cancelProd).classList.add("hidden");
+  else if (t.id === "dismissAlertBtn") {
+    hasNewPendingNotification = false;
+    renderCashier();
+  }
+});
+
+$("openCartBtn").addEventListener("click", () => {
+  if (!cart.length) return;
+  cartModalOpen = true;
+  renderCartUI($("role").value === "customer");
+});
+$("closeCartBtn").addEventListener("click", () => {
+  cartModalOpen = false;
+  renderCartUI($("role").value === "customer");
+});
+$("cartModalBackdrop").addEventListener("click", (e) => {
+  if (e.target === $("cartModalBackdrop")) {
+    cartModalOpen = false;
+    renderCartUI($("role").value === "customer");
+  }
+});
+$("clearCartBtn").addEventListener("click", () => {
+  cart = [];
+  cartModalOpen = false;
+  renderCartUI($("role").value === "customer");
 });
 
 $("placeOrderBtn").addEventListener("click", placeOrder);
